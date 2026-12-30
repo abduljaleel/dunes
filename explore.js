@@ -131,40 +131,69 @@ function travel(i,jump=false){
 }
 // x,y define a diagram of relationships, not astronomical coordinates.
 const worlds=[
- ['arrakis','Arrakis','Fremen · Contested fief',48,45,17,'Spice makes this desert the centre of imperial power. The decree changes who runs the harvest, not who knows the desert.',[
+ ['arrakis','Arrakis','Fremen · Contested fief',50,44,41,'Spice makes this desert the centre of imperial power. The decree changes who runs the harvest, not who knows the desert.',[
  ['Arrakeen','The Atreides choose this city beneath the Shield Wall as their seat. Rock protects the basin from the open sand.'],['Carthag','The Harkonnens administered the spice industry from this city. Leto’s choice to live elsewhere is a political signal.'],['Sietch Tabr','Stilgar’s Fremen community lives behind rock and sealed entrances. Water belongs to the tribe.'],['Deep desert','Worm territory. Harvesters draw the very creatures whose life cycle makes the spice possible.']],'arrakis'],
- ['caladan','Caladan','House Atreides',16,24,12,'Oceans and storms surround the ancestral seat of House Atreides. Here Paul can take water for granted. On Arrakis the moisture in his breath will matter.',[
+ ['caladan','Caladan','House Atreides',19,14,10,'Oceans and storms surround the ancestral seat of House Atreides. Here Paul can take water for granted. On Arrakis the moisture in his breath will matter.',[
  ['Castle Caladan','The family stronghold where Paul faces the Reverend Mother before leaving for Arrakis.'],['Rice lands','Pundi rice sustains an agricultural economy a galaxy away from the spice fields.']],'heir'],
- ['giedi','Giedi Prime','House Harkonnen',81,23,11,'A centre of heavy industry and the home of the Baron. Eight decades of spice profits give the House enough money to move an army.',[
+ ['giedi','Giedi Prime','House Harkonnen',81,14,10,'A centre of heavy industry and the home of the Baron. Eight decades of spice profits give the House enough money to move an army.',[
  ['Harko','The Harkonnens rule from an industrial city where the Baron cultivates rivals even within his own family.'],['Arena','A public contest lets Feyd-Rautha present himself as an heir. The spectacle is also a weapon against his uncle.']],'houses'],
- ['kaitain','Kaitain','House Corrino',20,70,10,'The imperial capital. Shaddam IV rules through audiences, marriages and decrees. The order to transfer Arrakis looks like a promotion from this distance.',[
+ ['kaitain','Kaitain','House Corrino',13,44,9,'The imperial capital. Shaddam IV rules through audiences, marriages and decrees. The order to transfer Arrakis looks like a promotion from this distance.',[
  ['Imperial court','Representatives of the Great Houses watch for signs that the Emperor is taking sides.'],['Palace','Irulan grows up here at the intersection of family loyalty and the designs of the Sisterhood.']],'heir'],
- ['salusa','Salusa Secundus','House Corrino',49,81,8,'Once the Corrino seat, now an imperial prison world. Its harsh conditions help explain the fighting power behind the splendour of Kaitain.',[
+ ['salusa','Salusa Secundus','House Corrino',19,73,8,'Once the Corrino seat, now an imperial prison world. Its harsh conditions help explain the fighting power behind the splendour of Kaitain.',[
  ['Prison planet','The Emperor conceals a source of military strength in a place his rivals think of as a punishment.'],['Sardaukar training grounds','Survival and intense conditioning produce the elite soldiers who enforce the Emperor’s will.']],'corrin'],
- ['ix','Ix','House Vernius · Expanded novels',82,65,11,'A centre of precision engineering. Ixian workshops test the boundary between a sophisticated tool and a forbidden thinking machine.',[
+ ['ix','Ix','House Vernius · Expanded novels',87,44,9,'A centre of precision engineering. Ixian workshops test the boundary between a sophisticated tool and a forbidden thinking machine.',[
  ['Underground works','Vast production spaces lie beneath the surface. The Great Houses rely on what those workshops can build.'],['Vernius domain','In the prequels, the interruption of Vernius rule sends heirs into exile and draws Caladan into the conflict.']],'houses'],
- ['wallach','Wallach IX','Bene Gesserit',49,13,7,'The Sisterhood’s school trains women whose influence crosses the borders of the Great Houses. Jessica carries that training to Caladan.',[
+ ['wallach','Wallach IX','Bene Gesserit',81,73,8,'The Sisterhood’s school trains women whose influence crosses the borders of the Great Houses. Jessica carries that training to Caladan.',[
  ['Mother School','Observation, precise control of the voice and mastery of the body are taught together.']],'guild']
 ];
 const powers=[['All worlds',0,1,2,3,4,5,6],['Atreides',1,0],['Harkonnen',2,0],['Corrino',3,4,0],['Vernius',5],['Fremen',0],['Bene Gesserit',6,1,0]];
-const relations=['Choose a planet to inspect its territories.','From their ancestral home to the new fief.','Homeworld and former spice concession.','The imperial court, its military base and the fief it awards.','The prequels tie the Vernius family to the workshops of Ix.','Fremen territory extends far beyond the cities the Houses govern.','Follow Jessica’s training from the Mother School to the two Atreides homes.'];
+const relations=['Choose another world to explore its territories.','From their ancestral home to the new fief.','Homeworld and former spice concession.','The imperial court, its military base and the fief it awards.','The prequels tie the Vernius family to the workshops of Ix.','Fremen territory extends far beyond the cities the Houses govern.','Follow Jessica’s training from the Mother School to the two Atreides homes.'];
 function dossier(i,r=0){
  const [,t,h,,,,p,regions,when]=worlds[i];
  return `${label(h)}<h2>${t}</h2><p>${p}</p><div class="regionList">${label('Territories & landmarks')}${buttons('region',regions.map(([k],j)=>[String(j),k]),String(r))}<p>${regions[r][1]}</p></div><div class="readOn">${inline('timeline/'+when,'Timeline · '+eras.find(e=>e[0]===when)[2])}</div>`
 }
+let orbit;
+function position(i,selected){return worlds[i===selected?0:i===0?selected:i].slice(3,6)}
+function placement(i,selected){
+ const [x,y,size]=position(i,selected);
+ return `--x:${x}%;--y:${y}%;--size:${size};--delay:${-1.6*i}s`;
+}
+function pathTo(i,selected){
+ const [x,y]=position(i,selected);
+ return `M50,44 Q${(x+50)/2},${y<44?y:44} ${x},${y}`;
+}
 function atlas(sub){
  const n=Math.max(0,worlds.findIndex(w=>w[0]===sub));
- return `<div id="politics">${buttons('house',powers.map(([t],i)=>[String(i),t]),'0')}</div><div class="skyGrid"><div><div class="starChart"><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">${[17,31,44].map(d=>`<circle cx="48" cy="45" r="${d}"/>`).join('')}${worlds.map((w,i)=>`<line data-line="${i}" x1="48" y1="45" x2="${w[3]}" y2="${w[4]}"/>`).join('')}</svg>
- ${worlds.map(([,t,,x,y,size],i)=>`<button data-guide="planet" data-key="${i}" style="left:${x}%;top:${y}%;--size:${size}" aria-pressed="${i===n}">${planet(i)}<b>${t}</b></button>`).join('')}</div>
- <small id="connection">${relations[0]}</small></div><article id="dossier" data-planet="${n}" aria-live="polite">${dossier(n)}</article></div>
- <div class="noteSources">Political links, not distances or borders. Based on Dune’s map and glossary, with Ixian history from the prequels. ${ext('https://atlasoficeandfireblog.wordpress.com/2020/04/23/atlas-of-the-imperium-star-maps-of-dune/','Further reading · Star maps')}</div>`
+ return `<div id="politics">${buttons('house',powers.map(([t],i)=>[String(i),t]),'0')}</div>
+ <div class="skyGrid"><div>
+  <div class="starChart" role="group" aria-label="Worlds of the Imperium">
+   <div class="starField" aria-hidden="true"></div><div class="beacons" aria-hidden="true"></div>
+   <svg class="routes" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">${worlds.map((w,i)=>`<path data-line="${i}" d="${pathTo(i,n)}"/>`).join('')}</svg>
+   ${worlds.map(([,t],i)=>`<button data-guide="planet" data-key="${i}" style="${placement(i,n)}" aria-pressed="${i===n}" ${i===n?'aria-describedby="spinHint"':''}>${planet(i)}<b>${t}</b></button>`).join('')}
+   <canvas aria-hidden="true" hidden></canvas><i class="companion" hidden></i><i class="companion small" hidden></i>
+   <div class="flightDeck">
+    <button class="orbitMotion" aria-label="Pause animation"><svg class="i" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path d="M5 4h3.5v12H5zm6.5 0H15v12h-3.5z"/></svg>${icon('play')}<span>Pause</span></button>
+    <span id="spinHint"><span aria-hidden="true">↔</span> Drag to spin<span class="sr"> or use left and right arrow keys on the selected world</span></span>
+    <button class="orbitZoom" aria-label="Zoom in">${icon('expand')}<span>Zoom</span></button>
+   </div>
+  </div>
+  <small id="connection">${relations[0]}</small></div><article id="dossier" data-planet="${n}" aria-live="polite">${dossier(n)}</article></div>
+ <div class="noteSources">Imagined landscapes and political links, not orbital distances or borders. Based on Dune’s map and glossary, with Ixian history from the prequels. ${ext('https://atlasoficeandfireblog.wordpress.com/2020/04/23/atlas-of-the-imperium-star-maps-of-dune/','Further reading · Star maps')}</div>`
 }
 function chart(i,power){
+ if(power==null&&i===+$('#dossier').dataset.planet)return;
  let k=power??+$('#politics [aria-pressed=true]').dataset.key;
  if(!powers[k].includes(i))k=0;
  $$('[data-guide=house]').forEach((b,j)=>b.setAttribute('aria-pressed',j===k));
- $$('[data-guide=planet]').forEach((b,j)=>{b.setAttribute('aria-pressed',i===j);b.classList.toggle('distant',!powers[k].includes(j))});
- $$('[data-line]').forEach((l,j)=>l.classList.toggle('lit',!!k&&powers[k].includes(0)&&powers[k].includes(j)));
+ $$('[data-guide=planet]').forEach((b,j)=>{
+  b.setAttribute('aria-pressed',i===j);b.classList.toggle('distant',!powers[k].includes(j));
+  b.style.cssText=placement(j,i);
+  if(i===j)b.setAttribute('aria-describedby','spinHint');else b.removeAttribute('aria-describedby');
+ });
+ $$('[data-line]').forEach((l,j)=>{
+  l.setAttribute('d',pathTo(j,i));l.classList.toggle('lit',!!k&&j!==i&&powers[k].includes(j));
+ });
+ orbit?.show(i);
  $('#connection').textContent=relations[k];$('#dossier').dataset.planet=i;$('#dossier').innerHTML=dossier(i);deep('atlas',worlds[i][0]);
 }
 // The public ballot has stable numbers independent of the site's poster order.
@@ -227,7 +256,7 @@ const descriptions=[
  'Which of these 21 imagined films should reach the screen? Pick a poster, then vote publicly on GitHub. One vote per GitHub account.',
  'Study a production choice, lift a colour from the palette and try a shot of your own.',
  'Travel through more than 15,000 years of history, with reading links for all 23 novels. Includes spoilers.',
- 'Select a House or faction to trace its reach. Choose a world to explore its territories at the start of Dune.'
+ 'Choose a world or trace the reach of a House at the start of Dune.'
 ];
 const renderers=[visions,greenlight,notebook,timeline,atlas];
 function page(route){
@@ -237,10 +266,13 @@ function page(route){
 }
 function deep(id,sub){history.replaceState(null,'','#'+id+'/'+sub)}
 function mount(r){
+ orbit?.destroy(); orbit=null;
+ if(r.split('/')[0]==='atlas' && typeof mountOrbit==='function')orbit=mountOrbit($('.starChart'),worlds,+$('#dossier').dataset.planet);
  if(r.split('/')[0]==='greenlight')load();
  if(r==='visions/breaker'){$('.echoStudy').scrollIntoView();$('.echoStudy h2').setAttribute('tabindex','-1');$('.echoStudy h2').focus({preventScroll:true})}
 }
 function refocus(b){$(`[data-guide="${b.dataset.guide}"][data-key="${b.dataset.key}"]`)?.focus({preventScroll:true})}
+window.addEventListener('hashchange',()=>{orbit?.destroy();orbit=null});
 document.addEventListener('input',e=>{if(e.target.id==='chron')travel(+e.target.value)});
 document.addEventListener('click',async e=>{
  if(e.target.closest('.jumpEcho')&&location.hash==='#visions/breaker'){
@@ -257,6 +289,7 @@ document.addEventListener('click',async e=>{
   case 'step':travel(+$('#chron').value+(+k));break;
   case 'era':travel(+k,true);break;
   case 'planet':
+   if(b.getAttribute('aria-pressed')==='true')break;
    chart(+k);
    if(matchMedia('(max-width:780px)').matches&&$('#dossier').getBoundingClientRect().top>innerHeight-135)$('.starChart').scrollIntoView({block:'start'});
    break;
